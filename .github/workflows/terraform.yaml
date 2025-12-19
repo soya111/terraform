@@ -1,0 +1,51 @@
+name: Terraform CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+
+jobs:
+  terraform:
+    name: Terraform Validate & Plan
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-1
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.7.4"
+
+      - name: Terraform Format Check
+        id: fmt
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Validate (autoscaling)
+        uses: dflook/terraform-validate@v1
+        with:
+          path: autoscaling
+
+      - name: Terraform Plan (autoscaling)
+        uses: dflook/terraform-plan@v1
+        with:
+          path: autoscaling
+          label: autoscaling
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

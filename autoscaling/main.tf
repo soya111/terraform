@@ -14,23 +14,19 @@ provider "aws" {
 }
 
 data "aws_vpc" "default" {
-  id = var.vpc_id
+  default = true
 }
 
-data "aws_subnet" "ap-northeast-1a" {
-  id = var.subnet_ids["ap-northeast-1a"]
-}
-
-data "aws_subnet" "ap-northeast-1c" {
-  id = var.subnet_ids["ap-northeast-1c"]
-}
-
-data "aws_subnet" "ap-northeast-1d" {
-  id = var.subnet_ids["ap-northeast-1d"]
+data "aws_subnets" "default" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
 }
 
 data "aws_security_group" "default" {
-  id = var.default_security_group_id
+  vpc_id = data.aws_vpc.default.id
+  name   = "default"
 }
 
 # resource "aws_instance" "nginx" {
@@ -93,7 +89,7 @@ resource "aws_autoscaling_group" "nginx" {
     id      = aws_launch_template.nginx.id
     version = "$Latest"
   }
-  vpc_zone_identifier = [data.aws_subnet.ap-northeast-1a.id, data.aws_subnet.ap-northeast-1c.id, data.aws_subnet.ap-northeast-1d.id]
+  vpc_zone_identifier = data.aws_subnets.default.ids
   target_group_arns   = [aws_lb_target_group.nginx.arn]
 
   health_check_type         = "ELB"

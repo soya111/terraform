@@ -21,5 +21,5 @@ resource "aws_lb" "nginx" {
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.allow_http.id, data.aws_security_group.default.id]
-  subnets            = [data.aws_subnet.ap-northeast-1a.id, data.aws_subnet.ap-northeast-1c.id, data.aws_subnet.ap-northeast-1d.id]
+  subnets            = data.aws_subnets.default.ids
 }
